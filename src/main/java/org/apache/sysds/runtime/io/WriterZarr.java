@@ -44,6 +44,20 @@ public class WriterZarr extends MatrixWriter{
     _parallel = parallel;
   }
 
+  /**
+   * Writes a MatrixBlock of rlen x clen to HDFS as Zarr-array. First creating the Zarr-array (metadata, no chunks).
+   * Distinguishing between sparse and dense blocks. For sparse blocks it writes one chunk-sized slice at a time.
+   * For dense blocks it writes the block by calling the write function of the zarr library.
+   *
+   * @param src MatrixBlock to be stored as Zarr
+   * @param fname file name
+   * @param rlen row length
+   * @param clen column length
+   * @param blen number of rows/columns per block (= symetric block)
+   * @param nnz number of non-zeros
+   * @param diag diagonal write is not supported -> should be false
+   * @throws IOException
+   */
   @Override
   public void writeMatrixToHDFS(MatrixBlock src, String fname, long rlen, long clen, int blen, long nnz, boolean diag) throws IOException {
     if (src.getNumRows() != rlen || src.getNumColumns() != clen) {
@@ -57,16 +71,16 @@ public class WriterZarr extends MatrixWriter{
     if(src instanceof CompressedMatrixBlock)
       src = CompressedMatrixBlock.getUncompressed(src, "zarr write");
 
-    // Create Zarr Array
-    int cr = chunkDim(rlen), cc = chunkDim(clen);
-    Array zarr = createZarrArray(fname, rlen, clen, cr, cc);
+    int cr = chunkDim(rlen);
+    int cc = chunkDim(clen);
+    Array zarr = createZarrArray(fname, rlen, clen, cr, cc); // createZarrArray only creates the metadata and the array not the chunks
 
     if (src.isEmptyBlock(false)) {
-      return; // Zarr-File initialized with Metadata and every val = 0.0
+      return; // Zarr-File with Metadata and every initialized val = 0.0
     }
 
     try {
-      if (src.isInSparseFormat() || src.getDenseBlock().isContiguous()) {
+      if (src.isInSparseFormat() || !src.getDenseBlock().isContiguous()) {
         // for sparse block or very large dense blocks - write one chunk-sized slice at a time
         for (int r = 0; r < rlen; r += cr) {
           for (int c = 0; c < clen; c += cc) {
@@ -87,9 +101,19 @@ public class WriterZarr extends MatrixWriter{
 
   @Override
   public long writeMatrixFromStream(String fname, OOCStream<IndexedMatrixValue> stream, long rlen, long clen, int blen) throws IOException {
+    // TODO: potentially implement this function, after all other functions a verified
     throw new UnsupportedOperationException("Writing from an OOC stream is not supported for the zarr format");
   }
 
+  /**
+   * Writes an empty rlen x clen matrix to a Zarr v3 array. Only the metadata is written and no chunk files.
+   *
+   * @param fname file name
+   * @param rlen number of rows
+   * @param clen number of columns
+   * @param blen number of rows/cols in block
+   * @throws IOException
+   */
   @Override
   public void writeEmptyMatrixToHDFS(String fname, long rlen, long clen, int blen) throws IOException {
     createZarrArray(fname,rlen, clen, chunkDim(rlen), chunkDim(clen));
