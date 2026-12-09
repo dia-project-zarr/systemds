@@ -6,6 +6,7 @@ import org.apache.hadoop.fs.FileSystem;
 import org.apache.hadoop.fs.Path;
 import org.apache.hadoop.mapred.JobConf;
 import org.apache.sysds.conf.ConfigurationManager;
+import org.apache.sysds.runtime.DMLRuntimeException;
 import org.apache.sysds.runtime.compress.CompressedMatrixBlock;
 import org.apache.sysds.runtime.data.DenseBlock;
 import org.apache.sysds.runtime.instructions.ooc.OOCStream;
@@ -26,7 +27,7 @@ public class WriterZarr extends MatrixWriter{
 
   protected final FileFormatPropertiesZarr _props;
   private final int _chunkSize; // rows = cols per chunk (clamped to the matrix)
-  private final boolean _gzip; // Maybe Zarr-Datasets are Gzip/Blosc compressed, supporting it is required
+  private final boolean _gzip;
   private final boolean _parallel; // defines how zarr-java encodes/writes chunks in parallel
 
   public WriterZarr(FileFormatPropertiesZarr props) {
@@ -52,6 +53,7 @@ public class WriterZarr extends MatrixWriter{
     if (diag) {
      throw new IOException("Diagonal write for zarr format not supported.");
     }
+
     if(src instanceof CompressedMatrixBlock)
       src = CompressedMatrixBlock.getUncompressed(src, "zarr write");
 
@@ -85,12 +87,12 @@ public class WriterZarr extends MatrixWriter{
 
   @Override
   public long writeMatrixFromStream(String fname, OOCStream<IndexedMatrixValue> stream, long rlen, long clen, int blen) throws IOException {
-    return 0;
+    throw new UnsupportedOperationException("Writing from an OOC stream is not supported for the zarr format");
   }
 
   @Override
-  public void writeEmptyMatrixToHDFS(String fname, long rlen, long clen, int blen) throws IOException {
-
+  public void writeEmptyMatrixToHDFS(String fname, long rlen, long clen, int blen) throws IOException, DMLRuntimeException {
+    throw new DMLRuntimeException("writing empty Zarr matrices not supported yet");
   }
 
   private int chunkDim(long dim) {
