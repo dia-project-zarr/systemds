@@ -91,8 +91,8 @@ public class WriterZarr extends MatrixWriter{
   }
 
   @Override
-  public void writeEmptyMatrixToHDFS(String fname, long rlen, long clen, int blen) throws IOException, DMLRuntimeException {
-    throw new DMLRuntimeException("writing empty Zarr matrices not supported yet");
+  public void writeEmptyMatrixToHDFS(String fname, long rlen, long clen, int blen) throws IOException {
+    createZarrArray(fname,rlen, clen, chunkDim(rlen), chunkDim(clen));
   }
 
   private int chunkDim(long dim) {
