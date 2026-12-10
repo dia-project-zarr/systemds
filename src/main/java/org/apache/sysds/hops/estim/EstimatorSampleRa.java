@@ -26,7 +26,6 @@ import org.apache.sysds.runtime.DMLRuntimeException;
 import org.apache.sysds.runtime.data.SparseBlock;
 import org.apache.sysds.runtime.matrix.data.LibMatrixDatagen;
 import org.apache.sysds.runtime.matrix.data.MatrixBlock;
-import org.apache.sysds.runtime.meta.DataCharacteristics;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -90,7 +89,7 @@ public class EstimatorSampleRa extends SparsityEstimator
 	}
 	
 	@Override
-	public DataCharacteristics estim(MMNode root) {
+	public SparsityInformation estim(MMNode root) {
 		LOG.warn("Recursive estimates not supported by EstimatorSampleRa,"
 			+ " falling back to EstimatorBasicAvg.");
 		return new EstimatorBasicAvg().estim(root);
@@ -127,7 +126,12 @@ public class EstimatorSampleRa extends SparsityEstimator
 		return OptimizerUtils.getSparsity(
 			m1.getNumRows(), m2.getNumColumns(), nnz);
 	}
-	
+
+	@Override
+	public MMNode getInputMMNode(MatrixBlock mb) {
+		throw new UnsupportedOperationException("Not implemented yet.");
+	}
+
 	private void initHashArrays(int m, int n, int l) {
 		if( h1 == null ) {
 			h1 = new double[m];

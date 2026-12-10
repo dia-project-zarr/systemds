@@ -63,7 +63,7 @@ public class EstimatorSample extends SparsityEstimator
 	}
 	
 	@Override
-	public DataCharacteristics estim(MMNode root) {
+	public SparsityInformation estim(MMNode root) {
 		LOG.warn("Recursive estimates not supported by EstimatorSample, falling back to EstimatorBasicAvg.");
 		return new EstimatorBasicAvg().estim(root);
 	}
@@ -159,7 +159,7 @@ public class EstimatorSample extends SparsityEstimator
 			case RESHAPE:
 				DataCharacteristics mc1 = m1.getDataCharacteristics();
 				DataCharacteristics mc2 = m2.getDataCharacteristics();
-				return OptimizerUtils.getSparsity(estimExactMetaData(mc1, mc2, op));
+				return estimExactMetaData(mc1, mc2, op).getAvgSparsity();
 			default:
 				throw new NotImplementedException();
 		}
@@ -197,7 +197,12 @@ public class EstimatorSample extends SparsityEstimator
 			ret[i] = nnz[ix[i]];
 		return ret;
 	}
-	
+
+	@Override
+	public MMNode getInputMMNode(MatrixBlock mb) {
+		throw new UnsupportedOperationException("Not implemented yet.");
+	}
+
 	private static int[] computeRowNnz(MatrixBlock in, int[] ix) {
 		//copy nnz into reduced vector
 		int[] ret = new int[ix.length];
