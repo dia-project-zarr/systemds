@@ -57,7 +57,7 @@
 		<log4j.version>2.22.1</log4j.version>
 		<maven-clean-plugin.version>3.2.0</maven-clean-plugin.version>
 		<maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
-        <maven-checkstyle-plugin.version>3.3.1</maven-checkstyle-plugin.version>
+		<maven-checkstyle-plugin.version>3.3.1</maven-checkstyle-plugin.version>
 		<maven-remote-resources-plugin.version>3.0.0</maven-remote-resources-plugin.version>
 		<maven-javadoc-plugin.version>3.5.0</maven-javadoc-plugin.version>
 		<maven-javadoc-plugin.version2>3.2.0</maven-javadoc-plugin.version2>
@@ -95,10 +95,10 @@
 
 		<!-- Dependent on Spark open to access deprecated api components from <= Java 11. Should be removed once Spark updates fully to Java 17 -->
 		<jvm.addopens>
-			--add-opens=java.base/java.nio=ALL-UNNAMED 
-			--add-opens=java.base/java.io=ALL-UNNAMED 
-			--add-opens=java.base/java.util=ALL-UNNAMED 
-			--add-opens=java.base/java.lang=ALL-UNNAMED 
+			--add-opens=java.base/java.nio=ALL-UNNAMED
+			--add-opens=java.base/java.io=ALL-UNNAMED
+			--add-opens=java.base/java.util=ALL-UNNAMED
+			--add-opens=java.base/java.lang=ALL-UNNAMED
 			--add-opens=java.base/java.lang.ref=ALL-UNNAMED
 			--add-opens=java.base/java.util.concurrent=ALL-UNNAMED
 			--add-opens=java.base/sun.nio.ch=ALL-UNNAMED
@@ -375,34 +375,34 @@
 			</plugin>
 
 
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-checkstyle-plugin</artifactId>
-                <version>${maven-checkstyle-plugin.version}</version>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<version>${maven-checkstyle-plugin.version}</version>
 
-                <executions>
-                    <execution>
-                        <id>checkstyle</id>
-                        <!-- runs on mvn test -->
-                        <phase>test</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
+				<executions>
+					<execution>
+						<id>checkstyle</id>
+						<!-- runs on mvn test -->
+						<phase>test</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
 
-                <configuration>
-                    <configLocation>dev/checkstyle/checkstyle.xml</configLocation>
-                    <skip>${checkstyle.skip}</skip>
-                    <failOnViolation>true</failOnViolation>
-                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
-                    <outputFile>${project.build.directory}/checkstyle-result.xml</outputFile>
-                    <outputFileFormat>xml</outputFileFormat>
-                    <consoleOutput>true</consoleOutput>
-                </configuration>
-            </plugin>
+				<configuration>
+					<configLocation>dev/checkstyle/checkstyle.xml</configLocation>
+					<skip>${checkstyle.skip}</skip>
+					<failOnViolation>true</failOnViolation>
+					<includeTestSourceDirectory>true</includeTestSourceDirectory>
+					<outputFile>${project.build.directory}/checkstyle-result.xml</outputFile>
+					<outputFileFormat>xml</outputFileFormat>
+					<consoleOutput>true</consoleOutput>
+				</configuration>
+			</plugin>
 
-            <plugin>
+			<plugin>
 				<!-- unit tests -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
@@ -1427,14 +1427,6 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-
-		<dependency>
-			<groupId>dev.zarr</groupId>
-			<artifactId>zarr-java</artifactId>
-			<version>0.6.0</version>
-			<scope>compile</scope>
-		</dependency>
-
 
 		<!--dependency>
 			<groupId>org.apache.hadoop</groupId>
