@@ -148,6 +148,9 @@ jobs:
       with:
         path: target
 
+    - name: Install shaded zarr-java
+      run: mvn -ntp -B -f dev/thirdparty/zarr-java-shaded/pom.xml install
+
     - name: Merge Jacoco Artifacts
       run: mvn jacoco:merge
 

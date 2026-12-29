@@ -93,6 +93,9 @@ jobs:
         GPG_KEY_FINGERPRINT="$(gpg --list-keys | head -n 4 | tail -n 1 | sed 's/^ *//g')"
         GPG_KEY_ID="${GPG_KEY_FINGERPRINT: (-8)}"
     
+    - name: Install shaded zarr-java
+      run: mvn -ntp -B -f dev/thirdparty/zarr-java-shaded/pom.xml install
+
     - name: Run invoke script
       run: |
         cd $GITHUB_WORKSPACE

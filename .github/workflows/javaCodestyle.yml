@@ -71,6 +71,9 @@ jobs:
         java-version: '17'
         cache: 'maven'
 
+    - name: Install shaded zarr-java
+      run: mvn -ntp -B -f dev/thirdparty/zarr-java-shaded/pom.xml install
+
     - name: Run Checkstyle
       run: mvn -ntp -B -Dcheckstyle.skip=false checkstyle:check
 

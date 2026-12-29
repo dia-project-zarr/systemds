@@ -28,6 +28,9 @@ cd /github/workspace
 
 export MAVEN_OPTS="-Xmx512m"
 
+# SystemDS depends on this wrapper for zarr
+mvn -ntp -B -q -f dev/thirdparty/zarr-java-shaded/pom.xml install || exit 1
+
 # Printed when Maven fails to download an artifact (transient repo/network
 # error), unlike genuine compilation or test failures which fail fast.
 transient_mvn_error="Could not transfer artifact"
