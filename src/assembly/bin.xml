@@ -119,6 +119,7 @@
 				<include>*:spark-common-utils*</include>
 				<include>*:stax2-api*</include>
 				<include>*:woodstox*</include>
+				<include>*:zstd-jni*</include>
 			</includes>
 			<outputDirectory>./lib</outputDirectory>
 			<scope>compile</scope>
