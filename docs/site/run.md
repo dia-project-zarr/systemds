@@ -206,8 +206,10 @@ spark-submit "$SYSTEMDS_ROOT/systemds-<version>.jar" -f hello.dml
 ### 3.2 Running with a Source-build Installation
 
 If you cloned the SystemDS repository and built it yourself, you must first run Maven to generate the executable JAR.
+The Zarr reader uses a shaded copy of zarr-java that is not published to a Maven repository, so install it first.
 
 ```bash
+mvn -f dev/thirdparty/zarr-java-shaded/pom.xml install
 mvn -P distribution package
 ```
 This creates several JAR files in `target/`:
@@ -228,6 +230,21 @@ Run:
 ```bash
 spark-submit target/SystemDS.jar -f hello.dml
 ```
+
+### 3.3 Reading zstd-compressed Zarr on Spark
+
+Zarr arrays are read on the driver. zarr-java's zstd codec needs zstd-jni >=1.5.5-6, but Spark 3.5
+ships 1.5.5-4, and Spark's own jars dominate over the ones in `SystemDS.jar`. Reading a
+zstd-compressed array then fails because of an unknown method. Put the newer
+jar in front of Spark's on the driver classpath. `bin/systemds` does this automatically with the zstd-jni
+jar from the `lib/` folder next to the SystemDS jar.
+
+```bash
+spark-submit --driver-class-path target/lib/zstd-jni-1.5.5-7.jar target/SystemDS.jar -f read_zarr.dml
+```
+
+The path is resolved on the machine that runs the **driver**. In cluster deploy mode, the jar must exist at
+that path on the cluster nodes or be set with `spark.driver.extraClassPath` in `spark-defaults.conf`.
 
 ---
 # 4. Run a Script in Federated Mode

@@ -326,6 +326,10 @@
 								<includes>
 									<include>org.apache.wink:wink-json4j:*</include>
 									<include>org.antlr:antlr4-runtime:*</include>
+									<!-- Spark only sends SystemDS.jar to the driver in cluster mode -->
+									<include>org.apache.systemds:systemds-zarr-java-shaded</include>
+									<include>edu.ucar:cdm-core</include>
+									<include>com.scalableminds:blosc-java</include>
 								</includes>
 							</artifactSet>
 							<shadedArtifactAttached>true</shadedArtifactAttached>
