@@ -22,6 +22,7 @@ package org.apache.sysds.test.component.io;
 import static org.junit.Assert.assertEquals;
 
 import java.io.File;
+import java.util.function.Function;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.sysds.runtime.io.FileFormatPropertiesZarr;
@@ -34,10 +35,12 @@ import dev.zarr.zarrjava.store.FilesystemStore;
 import dev.zarr.zarrjava.store.StoreHandle;
 import dev.zarr.zarrjava.v3.Array;
 import dev.zarr.zarrjava.v3.DataType;
+import dev.zarr.zarrjava.v3.codec.CodecBuilder;
 
 public class ZarrMatrixReadWriteTest {
     private static final String TEST_DIR = "target/testTemp/component/io/ZarrMatrixReadWriteTest/";
     private static final String STORE_PATH = TEST_DIR + "m2d.zarr";
+    private static final String ZSTD_STORE_PATH = TEST_DIR + "m2d_zstd.zarr";
     private static final String DATASET = new FileFormatPropertiesZarr().getDatasetName();
 
     //250 x 40
@@ -48,6 +51,11 @@ public class ZarrMatrixReadWriteTest {
     public static void setUpClass() throws Exception {
         FileUtils.deleteQuietly(new File(TEST_DIR));
 
+        writeIndexArray(STORE_PATH, c -> c.withBytes("LITTLE"));
+        writeIndexArray(ZSTD_STORE_PATH, c -> c.withBytes("LITTLE").withZstd(3));
+    }
+
+    private static void writeIndexArray(String path, Function<CodecBuilder, CodecBuilder> codecs) throws Exception {
         //data is jsut the index
         double[] vals = new double[ROWS * COLS];
         for (int i = 0; i < vals.length; i++)
@@ -56,7 +64,7 @@ public class ZarrMatrixReadWriteTest {
         //create new array
         Array array = Array.create(
                 new StoreHandle(
-                        new FilesystemStore(STORE_PATH),
+                        new FilesystemStore(path),
                         DATASET
                 ),
                 Array.metadataBuilder()
@@ -64,7 +72,7 @@ public class ZarrMatrixReadWriteTest {
                         .withDataType(DataType.FLOAT64)
                         .withChunkShape(100, 20)
                         .withFillValue(0.0)
-                        .withCodecs(c -> c.withBytes("LITTLE"))
+                        .withCodecs(codecs)
                         .build()
         );
 
@@ -77,8 +85,17 @@ public class ZarrMatrixReadWriteTest {
 
     @Test
     public void read2dDouble() throws Exception {
+        checkIndexMatrix(STORE_PATH);
+    }
+
+    @Test
+    public void read2dDoubleZstd() throws Exception {
+        checkIndexMatrix(ZSTD_STORE_PATH);
+    }
+
+    private static void checkIndexMatrix(String path) throws Exception {
         MatrixBlock ret = new ReaderZarr(new FileFormatPropertiesZarr())
-                .readMatrixFromHDFS(STORE_PATH, ROWS, COLS, 1000, -1);
+                .readMatrixFromHDFS(path, ROWS, COLS, 1000, -1);
 
         assertEquals(ROWS, ret.getNumRows());
         assertEquals(COLS, ret.getNumColumns());
