@@ -22,6 +22,7 @@ package org.apache.sysds.test.component.io;
 import static org.junit.Assert.assertEquals;
 
 import java.io.File;
+import java.util.function.Function;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.sysds.runtime.io.FileFormatPropertiesZarr;
@@ -34,59 +35,75 @@ import dev.zarr.zarrjava.store.FilesystemStore;
 import dev.zarr.zarrjava.store.StoreHandle;
 import dev.zarr.zarrjava.v3.Array;
 import dev.zarr.zarrjava.v3.DataType;
+import dev.zarr.zarrjava.v3.codec.CodecBuilder;
 
 public class ZarrMatrixReadWriteTest {
-    private static final String TEST_DIR = "target/testTemp/component/io/ZarrMatrixReadWriteTest/";
-    private static final String STORE_PATH = TEST_DIR + "m2d.zarr";
-    private static final String DATASET = new FileFormatPropertiesZarr().getDatasetName();
+	private static final String TEST_DIR = "target/testTemp/component/io/ZarrMatrixReadWriteTest/";
+	private static final String STORE_PATH = TEST_DIR + "m2d.zarr";
+	private static final String ZSTD_STORE_PATH = TEST_DIR + "m2d_zstd.zarr";
+	private static final String DATASET = new FileFormatPropertiesZarr().getDatasetName();
 
-    //250 x 40
-    private static final int ROWS = 1000;
-    private static final int COLS = 2;
+	//250 x 40
+	private static final int ROWS = 1000;
+	private static final int COLS = 2;
 
-    @BeforeClass
-    public static void setUpClass() throws Exception {
-        FileUtils.deleteQuietly(new File(TEST_DIR));
+	@BeforeClass
+	public static void setUpClass() throws Exception {
+		FileUtils.deleteQuietly(new File(TEST_DIR));
 
-        //data is jsut the index
-        double[] vals = new double[ROWS * COLS];
-        for (int i = 0; i < vals.length; i++)
-            vals[i] = i;
+		writeIndexArray(STORE_PATH, c -> c.withBytes("LITTLE"));
+		writeIndexArray(ZSTD_STORE_PATH, c -> c.withBytes("LITTLE").withZstd(3));
+	}
 
-        //create new array
-        Array array = Array.create(
-                new StoreHandle(
-                        new FilesystemStore(STORE_PATH),
-                        DATASET
-                ),
-                Array.metadataBuilder()
-                        .withShape(ROWS, COLS)
-                        .withDataType(DataType.FLOAT64)
-                        .withChunkShape(100, 20)
-                        .withFillValue(0.0)
-                        .withCodecs(c -> c.withBytes("LITTLE"))
-                        .build()
-        );
+	private static void writeIndexArray(String path, Function<CodecBuilder, CodecBuilder> codecs) throws Exception {
+		//data is jsut the index
+		double[] vals = new double[ROWS * COLS];
+		for (int i = 0; i < vals.length; i++)
+			vals[i] = i;
 
-        //write index as data for each datapoint
-        array.write(
-                new long[]{0, 0},
-                ucar.ma2.Array.factory(ucar.ma2.DataType.DOUBLE, new int[]{ROWS, COLS}, vals)
-        );
-    }
+		//create new array
+		Array array = Array.create(
+				new StoreHandle(
+						new FilesystemStore(path),
+						DATASET
+				),
+				Array.metadataBuilder()
+						.withShape(ROWS, COLS)
+						.withDataType(DataType.FLOAT64)
+						.withChunkShape(100, 20)
+						.withFillValue(0.0)
+						.withCodecs(codecs)
+						.build()
+		);
 
-    @Test
-    public void read2dDouble() throws Exception {
-        MatrixBlock ret = new ReaderZarr(new FileFormatPropertiesZarr())
-                .readMatrixFromHDFS(STORE_PATH, ROWS, COLS, 1000, -1);
+		//write index as data for each datapoint
+		array.write(
+				new long[]{0, 0},
+				ucar.ma2.Array.factory(ucar.ma2.DataType.DOUBLE, new int[]{ROWS, COLS}, vals)
+		);
+	}
 
-        assertEquals(ROWS, ret.getNumRows());
-        assertEquals(COLS, ret.getNumColumns());
-        //first entry should be zero
-        assertEquals(0, ret.get(0, 0), 0);
-        //"random" access
-        assertEquals(123 * COLS + 17, ret.get(123, 17), 0);
-        //last elem
-        assertEquals(ROWS * COLS - 1, ret.get(ROWS - 1, COLS - 1), 0);
-    }
+	@Test
+	public void read2dDouble() throws Exception {
+		checkIndexMatrix(STORE_PATH);
+	}
+
+	@Test
+	public void read2dDoubleZstd() throws Exception {
+		checkIndexMatrix(ZSTD_STORE_PATH);
+	}
+
+	private static void checkIndexMatrix(String path) throws Exception {
+		MatrixBlock ret = new ReaderZarr(new FileFormatPropertiesZarr())
+				.readMatrixFromHDFS(path, ROWS, COLS, 1000, -1);
+
+		assertEquals(ROWS, ret.getNumRows());
+		assertEquals(COLS, ret.getNumColumns());
+		//first entry should be zero
+		assertEquals(0, ret.get(0, 0), 0);
+		//"random" access
+		assertEquals(123 * COLS + 17, ret.get(123, 17), 0);
+		//last elem
+		assertEquals(ROWS * COLS - 1, ret.get(ROWS - 1, COLS - 1), 0);
+	}
 }

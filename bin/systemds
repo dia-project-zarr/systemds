@@ -458,6 +458,12 @@ elif [ $SYSDS_DISTRIBUTED == 0 ]; then
   $*"
 else
   print_out "#  Running script $SCRIPT_FILE distributed with opts: $*"
+  # Spark's own jars come first on the driver classpath, and Spark 3.5 ships a zstd-jni that is too old for zarr's zstd codec
+  # --> prepend the newer one from SystemDS's lib folder
+  ZSTD_JNI_JAR=$(find "$(dirname "$SYSTEMDS_JAR_FILE")/lib" -maxdepth 1 -name "zstd-jni-*.jar" 2>/dev/null | sort -V | tail -n 1)
+  if [ -n "$ZSTD_JNI_JAR" ]; then
+    SYSTEMDS_DISTRIBUTED_OPTS="--driver-class-path $ZSTD_JNI_JAR $SYSTEMDS_DISTRIBUTED_OPTS"
+  fi
   CMD=" \
   spark-submit $SYSTEMDS_DISTRIBUTED_OPTS \
   $SYSTEMDS_JAR_FILE \

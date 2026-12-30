@@ -43,7 +43,7 @@
 		<antlr.version>4.8</antlr.version>
 		<protobuf.version>3.23.4</protobuf.version>
 		<spark.version>3.5.7</spark.version>
-		<jackson.version>2.18.1</jackson.version>
+		<jackson.version>2.15.4</jackson.version>
 		<scala.version>2.12.18</scala.version>
 		<scala.binary.version>2.12</scala.binary.version>
 		<delta-kernel.version>3.3.2</delta-kernel.version>
@@ -326,6 +326,10 @@
 								<includes>
 									<include>org.apache.wink:wink-json4j:*</include>
 									<include>org.antlr:antlr4-runtime:*</include>
+									<!-- Spark only sends SystemDS.jar to the driver in cluster mode -->
+									<include>org.apache.systemds:systemds-zarr-java-shaded</include>
+									<include>edu.ucar:cdm-core</include>
+									<include>com.scalableminds:blosc-java</include>
 								</includes>
 							</artifactSet>
 							<shadedArtifactAttached>true</shadedArtifactAttached>
@@ -1428,12 +1432,20 @@
 			</exclusions>
 		</dependency>
 
-		<!-- Source: https://mvnrepository.com/artifact/dev.zarr/zarr-java -->
+		<!-- zarr-java with its own relocated Jackson, built from dev/thirdparty/zarr-java-shaded;
+		     install it first: mvn -f dev/thirdparty/zarr-java-shaded/pom.xml install -->
 		<dependency>
-			<groupId>dev.zarr</groupId>
-			<artifactId>zarr-java</artifactId>
-			<version>0.6.0</version>
-			<scope>compile</scope>
+			<groupId>org.apache.systemds</groupId>
+			<artifactId>systemds-zarr-java-shaded</artifactId>
+			<version>0.6.0-1</version>
+		</dependency>
+
+		<!-- zarr-java's zstd codec needs Zstd.getFrameContentSize(byte[]) (zstd-jni >= 1.5.5-6);
+		     without this, parquet-hadoop's 1.5.0-1 wins mediation -->
+		<dependency>
+			<groupId>com.github.luben</groupId>
+			<artifactId>zstd-jni</artifactId>
+			<version>1.5.5-7</version>
 		</dependency>
 
 		<!--dependency>
