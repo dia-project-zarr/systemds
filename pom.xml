@@ -1437,7 +1437,7 @@
 		<dependency>
 			<groupId>org.apache.systemds</groupId>
 			<artifactId>systemds-zarr-java-shaded</artifactId>
-			<version>0.6.0-1-SNAPSHOT</version>
+			<version>0.6.0-1</version>
 		</dependency>
 
 		<!-- zarr-java's zstd codec needs Zstd.getFrameContentSize(byte[]) (zstd-jni >= 1.5.5-6);
